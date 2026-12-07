@@ -7,7 +7,6 @@
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -17,23 +16,28 @@
     "./normalize": {
       "types": "./dist/normalize.d.ts",
       "default": "./dist/normalize.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsc",
+    "clean": "node --eval \"import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:watch": "node --test --watch \"src/**/*.test.ts\"",
+    "test:cov": "node --test --experimental-test-coverage \"src/**/*.test.ts\"",
+    "lint": "oxlint . --deny-warnings",
+    "lint:fix": "oxlint . --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint . --fix",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:cov": "vitest run --coverage"
+    "verify": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
+    "prepublishOnly": "pnpm verify && pnpm build"
   },
   "devDependencies": {
+    "@types/node": "^24.0.0",
     "oxfmt": "^0.78.0",
     "oxlint": "^1.93.0",
-    "typescript": "^5.9.3",
-    "vitest": "^5.1.0"
+    "typescript": "^5.9.3"
   },
   "packageManager": "pnpm@10.15.0"
 }
